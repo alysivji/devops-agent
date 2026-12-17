@@ -1,0 +1,182 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "christmas-countdown.fullname" . }}
+  labels:
+    {{- include "christmas-countdown.labels" . | nindent 4 }}
+data:
+  index.html: |-
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Christmas Countdown</title>
+      <style>
+        :root {
+          color-scheme: light dark;
+          --bg1: #0b3d2e;
+          --bg2: #8b0000;
+          --card: rgba(255, 255, 255, 0.12);
+          --text: #ffffff;
+          --accent: #ffd166;
+          --accent2: #95d5b2;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          min-height: 100vh;
+          display: grid;
+          place-items: center;
+          font-family: Arial, Helvetica, sans-serif;
+          background: linear-gradient(135deg, var(--bg1), var(--bg2));
+          color: var(--text);
+        }
+
+        .card {
+          width: min(92vw, 720px);
+          padding: 2.5rem;
+          border-radius: 24px;
+          background: var(--card);
+          backdrop-filter: blur(8px);
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+          text-align: center;
+        }
+
+        h1 {
+          margin: 0 0 0.5rem;
+          font-size: clamp(2rem, 5vw, 3.5rem);
+        }
+
+        p {
+          margin: 0.75rem 0;
+          line-height: 1.5;
+        }
+
+        .countdown {
+          margin: 2rem 0 1rem;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(80px, 1fr));
+          gap: 1rem;
+        }
+
+        .unit {
+          padding: 1rem 0.75rem;
+          border-radius: 16px;
+          background: rgba(255, 255, 255, 0.14);
+        }
+
+        .value {
+          display: block;
+          font-size: clamp(1.8rem, 4vw, 3rem);
+          font-weight: 700;
+          color: var(--accent);
+        }
+
+        .label {
+          display: block;
+          margin-top: 0.35rem;
+          font-size: 0.95rem;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--accent2);
+        }
+
+        .message {
+          font-size: 1.1rem;
+          font-weight: 600;
+        }
+
+        .footer {
+          opacity: 0.9;
+          font-size: 0.95rem;
+        }
+
+        @media (max-width: 640px) {
+          .card {
+            padding: 1.5rem;
+          }
+
+          .countdown {
+            grid-template-columns: repeat(2, minmax(110px, 1fr));
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <main class="card">
+        <h1>🎄 Christmas Countdown</h1>
+        <p>Counting down to December 25 in your local time.</p>
+
+        <section class="countdown" aria-label="Countdown to Christmas">
+          <div class="unit">
+            <span id="days" class="value">0</span>
+            <span class="label">Days</span>
+          </div>
+          <div class="unit">
+            <span id="hours" class="value">0</span>
+            <span class="label">Hours</span>
+          </div>
+          <div class="unit">
+            <span id="minutes" class="value">0</span>
+            <span class="label">Minutes</span>
+          </div>
+          <div class="unit">
+            <span id="seconds" class="value">0</span>
+            <span class="label">Seconds</span>
+          </div>
+        </section>
+
+        <p id="message" class="message">Loading festive cheer...</p>
+        <p class="footer">Served from Kubernetes with Helm, HTML, and holiday spirit.</p>
+      </main>
+
+      <script>
+        function getNextChristmas(now) {
+          const year = now.getFullYear();
+          let christmas = new Date(year, 11, 25, 0, 0, 0, 0);
+
+          if (now > christmas) {
+            christmas = new Date(year + 1, 11, 25, 0, 0, 0, 0);
+          }
+
+          return christmas;
+        }
+
+        function updateCountdown() {
+          const now = new Date();
+          const target = getNextChristmas(now);
+          const diff = target - now;
+          const message = document.getElementById('message');
+
+          if (diff <= 0) {
+            document.getElementById('days').textContent = '0';
+            document.getElementById('hours').textContent = '0';
+            document.getElementById('minutes').textContent = '0';
+            document.getElementById('seconds').textContent = '0';
+            message.textContent = '🎅 Merry Christmas!';
+            return;
+          }
+
+          const totalSeconds = Math.floor(diff / 1000);
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+
+          document.getElementById('days').textContent = String(days);
+          document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+          document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+          document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+          message.textContent = 'Next Christmas begins on ' + target.toLocaleString() + '.';
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+      </script>
+    </body>
+    </html>
