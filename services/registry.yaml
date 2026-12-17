@@ -1,3 +1,24 @@
+- name: christmas-countdown
+  description: Tiny festive web page served from Kubernetes that counts down to Christmas
+    Day (Dec 25) in the browser.
+  runtime: kubernetes
+  location: default namespace
+  status: deployed
+  managed_by: helm/charts/christmas-countdown
+  endpoints:
+  - name: web
+    host: 192.168.8.191
+    port: 30081
+    protocol: http
+    scope: lan
+    notes: NodePort service on the cluster; reachable on any cluster node IP at port
+      30081.
+  tags:
+  - helm
+  - kubernetes
+  - nodeport
+  - web
+  - seasonal
 - name: grafana
   description: Control-node Grafana instance for dashboards backed by local Prometheus
     and related observability data sources.
