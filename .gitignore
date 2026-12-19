@@ -232,3 +232,5 @@ node_modules/
 
 # uv
 .uv-cache/
+
+.DS_Store
